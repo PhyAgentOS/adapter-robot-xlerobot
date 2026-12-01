@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## Node interfaces and wiring
+
+Send joint commands to the arms and locomotion commands to the mobile base using separate ports.
+
+| Entry point | Inputs | Outputs | Typical upstream | Typical downstream |
+| --- | --- | --- | --- | --- |
+| `robots-xlerobot` | `tick`, `action`, `locomotion_command` | `state` | controller / navigation | policy / recorder |
+
+Declared commands · [pyproject.toml](pyproject.toml) (`robots-xlerobot`)
+
+Port definitions · [driver.py](src/robots_xlerobot/driver.py) · [main.py](src/robots_xlerobot/main.py)
+
+Example connections
+
+- [examples/03_workflows/real_basic_locomotion/dataflow.yaml](examples/03_workflows/real_basic_locomotion/dataflow.yaml) — `locomotion_source/locomotion_command` → `xlerobot/locomotion_command`
+- [examples/03_workflows/real_basic_motion/dataflow.yaml](examples/03_workflows/real_basic_motion/dataflow.yaml) — `action_source/action` → `xlerobot/action` · `xlerobot/state` → `action_source/state`
+
+### Endpoints and Tool bindings
+
+This node has no Forge ToolEndpoint registration. Its Dora ports are the integration surface.
+
+### Version lines
+
+| Branch | Runtime family | Source for this line |
+| --- | --- | --- |
+| `main` | Forge 2.x | [pyproject.toml](pyproject.toml) · [interface](src/robots_xlerobot/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-xlerobot/blob/0ac1e3dd84a62c30d047152d16a98ca4ec94f6b9/pyproject.toml) · [interface](https://github.com/PhyAgentOS/adapter-robot-xlerobot/blob/0ac1e3dd84a62c30d047152d16a98ca4ec94f6b9/src/robots_xlerobot/main.py) |
+
 ## BREAKING CHANGE: Forge 2.x / Dora 1.x migration
 
 This migration from Forge 1.x / Dora 0.4.x requires coordinated deployment. Align the Forge packages, Dora CLI/coordinator/daemon, this node and its peer nodes before connecting a dataflow; replacing only one node in a Forge 1.x deployment is unsupported. Rebuild and redeploy executable artifacts with the matching environment. Keep `stable/1.x` for deployments that still use the previous stack.
