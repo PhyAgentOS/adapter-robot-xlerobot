@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## 节点接口与接线
+
+分别通过关节指令端口和底盘运动端口控制双臂与移动底盘。
+
+| 运行入口 | 输入 | 输出 | 常见上游类型 | 常见下游类型 |
+| --- | --- | --- | --- | --- |
+| `robots-xlerobot` | `tick`, `action`, `locomotion_command` | `state` | 控制器 / 导航 | 策略 / 录制 |
+
+命令定义 · [pyproject.toml](pyproject.toml) (`robots-xlerobot`)
+
+端口定义 · [driver.py](src/robots_xlerobot/driver.py) · [main.py](src/robots_xlerobot/main.py)
+
+示例接线
+
+- [examples/03_workflows/real_basic_locomotion/dataflow.yaml](examples/03_workflows/real_basic_locomotion/dataflow.yaml) — `locomotion_source/locomotion_command` → `xlerobot/locomotion_command`
+- [examples/03_workflows/real_basic_motion/dataflow.yaml](examples/03_workflows/real_basic_motion/dataflow.yaml) — `action_source/action` → `xlerobot/action` · `xlerobot/state` → `action_source/state`
+
+### Endpoint 注册与 Tool 映射
+
+本仓节点通过 Dora 端口接入，未注册 Forge ToolEndpoint。
+
+### 版本适用范围
+
+| 分支 | 运行环境 | 对应版本源码 |
+| --- | --- | --- |
+| `main` | Forge 2.x | [pyproject.toml](pyproject.toml) · [接口实现](src/robots_xlerobot/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-xlerobot/blob/0ac1e3dd84a62c30d047152d16a98ca4ec94f6b9/pyproject.toml) · [接口实现](https://github.com/PhyAgentOS/adapter-robot-xlerobot/blob/0ac1e3dd84a62c30d047152d16a98ca4ec94f6b9/src/robots_xlerobot/main.py) |
+
 ## BREAKING CHANGE：Forge 2.x / Dora 1.x 迁移
 
 本次从 Forge 1.x / Dora 0.4.x 升级需要协同部署。节点对接前必须对齐 Forge 包、Dora CLI/coordinator/daemon、本节点及上下游节点的版本；不支持在 Forge 1.x 部署中只替换单个节点。可执行产物也需要使用匹配环境重新构建和部署。仍使用旧技术栈的部署请保留在 `stable/1.x`。
